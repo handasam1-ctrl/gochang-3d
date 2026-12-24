@@ -231,7 +231,7 @@ const lab=$('labels'),PL_=window.PLACES;let cur=null,showL=true;
 for(const p of PL_){const[x,z]=ll(...p.p);p.x=x;p.z=z;p.y=H(x,z);p.top=p.y+({gate:13,east:13,west:13,mt:30,dol:10,lake:8,lib:15,market:12,pan:16,dang1:6,dang2:6,dang3:9,bamboo:17}[p.id]||11);const b=document.createElement('button');b.textContent=p.n;b.id='l-'+p.id;b.tabIndex=-1;b.onclick=()=>go(p);lab.append(b);p.el=b;p.w=0}
 {let g='';for(const p of PL_){if(p.g!=g){g=p.g;const h=document.createElement('h3');h.textContent=g;$('list').append(h)}const b=document.createElement('button');b.id='p-'+p.id;b.textContent=p.n;b.onclick=()=>go(p);$('list').append(b);p.li=b}}
 function card(p){const c=$('card');c.textContent='';const add=(t,x,o=c)=>{const e=document.createElement(t);if(x)e.textContent=x;o.append(e);return e};
- if(!p){add('h2','돌담 위에서 내려다보는 고을');add('p','고창읍성을 가운데 두고 동으로 방장산과 석정온천, 서로 고인돌 유적까지 담았습니다. 이름표나 아래 목록을 누르면 그곳으로 날아갑니다.');return}
+ if(!p){add('h2','돌담 위에서 내려다보는 고을');add('p','고창읍성을 가운데 두고 동으로 방장산과 석정온천, 서로 고인돌 유적까지 담았습니다. 이름표나 아래 목록을 누르면 그곳으로 날아갑니다.');add('h3','새로 열린 곳');add('p','고창황윤석도서관 안으로 들어가 지하부터 2층까지 열두 곳을 걸어 보실 수 있습니다.');const d=add('div');d.className='act';add('button','도서관 안으로 들어가기',d).onclick=()=>{go(PL_.find(p=>p.id=='lib'));enter()};return}
  add('h2',p.n);add('p',p.t);if(p.f.length){const d=add('dl');for(const[a,b]of p.f){const r=add('div','',d);add('dt',a,r);add('dd',b,r)}}if(p.id=='lib'){const d=add('div');d.className='act';for(const[t,f]of[['도서관 안으로 들어가기',enter],['공북루에서 도서관까지 걷기',()=>start('tolib')],['도서관에서 향교까지 걷기',()=>start('tohy')]])add('button',t,d).onclick=f}
  const a=add('a','근거 자료 보기');a.href=p.s;a.target='_blank';a.rel='noopener'}
 let fly=null;
@@ -278,4 +278,4 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(LIB.on){LI
  sky.position.copy(cam.position);for(const k in WK)if(WK[k].rib)WK[k].rib.visible=walk?walk.k==k:k=='town';shade();ren.render(sc,cam);labels();requestAnimationFrame(frame)}
 window.__m={enter,cam,ctl,ren,go:i=>go(PL_.find(p=>p.id==i)),start,setSeason,setTime,H,walk:()=>walk,wallP,tl,fin:()=>{if(fly)fly.t0=-1e9},n:[br.length,bf.length,pi.length,dols.length,fl.length,own.length,Object.keys(G.sp).length]};
 card(null);setSeason('봄');setTime('낮');ctl.target.set(60,62,150);{const m=VW<VH?1.35:1;cam.position.set(60-330*m,62+330*m,150-560*m)}
-$('load').remove();requestAnimationFrame(frame);if(location.hash=='#library'){go(PL_.find(p=>p.id=='lib'));enter()}}
+$('load').remove();requestAnimationFrame(frame);const byHash=()=>{if(location.hash=='#library'&&!LIB.on){go(PL_.find(p=>p.id=='lib'));enter()}};byHash();addEventListener('hashchange',byHash)}

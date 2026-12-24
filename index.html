@@ -67,6 +67,7 @@ canvas{display:block;outline:none}
 #lList button{display:grid;grid-template-columns:1.7em 1fr auto;gap:6px;align-items:baseline;width:100%;text-align:left;padding:8px 20px}#lList button:hover{background:var(--line)}#lList i{font-style:normal;color:var(--soft)}#lList em{font-style:normal;font-size:14px;color:var(--soft)}
 #lList button[aria-current=true]{background:var(--hot);color:var(--on);font-weight:700}#lList button[aria-current=true] :is(i,em){color:inherit}
 #lgo button{background:var(--line);color:var(--ink)}#lgo button[aria-pressed=true]{background:var(--hot);color:var(--on)}
+#card h3{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--hot);margin:0 0 4px}
 #card .act{display:grid;gap:8px;margin:0 0 14px}#card .act button{background:var(--line);border-radius:6px;padding:8px 12px;font-weight:500}#card .act button:first-child{background:var(--hot);color:var(--on);font-weight:700}
 #fade{position:absolute;inset:0;background:var(--bg);display:grid;place-content:center;font-size:18px;z-index:6}
 body:not(.inlib) .lib,body.inlib :is(.map,#card,#list,#inst,#nav,#labels,#walk,#cr){display:none!important}
@@ -88,6 +89,7 @@ header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.g
 <li>관람 시간의 길이는 이 지도에서 권하는 어림값입니다. 전시와 행사, 닫힌 방은 방문 전에 전화로 확인하십시오.</li></ul></details></section><section id="card" aria-live="polite"></section><nav id="list" aria-label="명소 목록"></nav>
 <div id="inst"><button id="bInst">기기에 설치하기</button><p id="instT" hidden></p></div>
 <details class="map"><summary>자료와 한계</summary><ul>
+<li>이 지도의 판: 2026년 12월 24일, 도서관 내부 관람을 더함</li>
 <li>건물 윤곽과 길, 성벽은 <a href="https://www.openstreetmap.org/copyright">오픈스트리트맵</a> 자료이며, 빠진 건물은 <a href="https://doi.org/10.5281/zenodo.8174931">동아시아 건물 윤곽 자료</a>로 보충하였습니다.</li>
 <li>지형은 <a href="https://registry.opendata.aws/terrain-tiles/">공개 고도 자료</a>를 다듬은 것으로 과장 없이 실제 비율입니다. 숲과 논밭은 <a href="https://esa-worldcover.org/">유럽우주국 토지피복 자료(2021년)</a>를 따랐습니다.</li>
 <li>층수 기록이 없는 건물의 높이, 벽과 지붕의 색, 나무의 자리는 추정입니다. 최근에 짓거나 헐린 건물은 다를 수 있습니다.</li>
@@ -102,9 +104,9 @@ header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.g
 <div id="tip" hidden></div><div id="fade" hidden></div>
 <div id="cr">지도 자료 © <a href="https://www.openstreetmap.org/copyright">오픈스트리트맵 기여자</a></div>
 <div id="load">고창읍의 땅과 집을 세우고 있습니다</div></main>
-<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="places.js"></script><script src="data.js"></script><script src="library.js"></script><script src="app.js"></script>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="places.js?v=3"></script><script src="data.js"></script><script src="library.js?v=3"></script><script src="app.js?v=3"></script>
 <script>{let ask=null;const b=document.getElementById('bInst'),t=document.getElementById('instT'),box=document.getElementById('inst');
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)box.hidden=true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>box.hidden=true);
 b.onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();await a.userChoice;return}t.textContent=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'화면의 공유 단추를 누르고 ‘홈 화면에 추가’를 고르십시오.':'브라우저 차림표에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 고르십시오.';t.hidden=false}}</script>
