@@ -54,15 +54,40 @@ canvas{display:block;outline:none}
 #cr{position:absolute;left:0;right:0;bottom:0;background:#0c2720cc;color:#e3ede6;font-size:13px;line-height:1.3;padding:4px 10px}#cr a{color:inherit}
 #load{position:absolute;inset:0;background:var(--bg);display:grid;place-content:center;text-align:center;font-size:18px;z-index:5;padding:20px}
 #inst{padding:18px 20px 0}#inst button{width:100%;background:var(--line);border-radius:6px;font-weight:700}#inst p{margin:10px 0 0;font-size:15px;color:var(--soft)}
+#lm{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels button,#lm button{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:3px 9px 4px;background:var(--bg);color:#fff;border-radius:4px;font-size:14px;font-weight:500;white-space:nowrap}
+#lbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(600px,calc(100% - 28px));background:var(--bg);border-radius:8px;padding:10px 14px 12px}
+#lbar b{display:block;font-size:17px}#lbar span{display:block;color:var(--soft);font-size:14px;min-height:22px;margin-bottom:6px}
+#lbar .r{display:flex;gap:8px;flex-wrap:wrap}#lbar .r>button{background:var(--line);border-radius:6px;padding:0 13px;font-size:15px}#lbar #lN{background:var(--hot);color:var(--on);font-weight:700}#lbar #lX{margin-left:auto}#lbar .seg{background:var(--line)}
+#lbar #lV[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+#lOut{display:block;width:100%;text-align:left;padding:8px 20px;color:var(--soft)}#lOut:hover{background:var(--line);color:var(--ink)}
+#lCard{padding:14px 20px 20px;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#lCard small{color:var(--soft);font-size:14px}#lCard h2{font:700 24px/1.25 Hahmlet,serif;margin:2px 0 8px}#lCard p{margin:0 0 14px}#lCard .dd{margin:12px 0 0}
+#lib h3{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--soft);margin:0 0 8px}.dt{display:flex;flex-wrap:wrap;gap:8px}.dt button{background:var(--line);border-radius:6px;padding:6px 12px;font-size:15px;text-align:left}.dt button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.sec{padding:18px 20px 12px}.sec p{margin:8px 0 0;color:var(--soft);font-size:14.5px}
+#lList button{display:grid;grid-template-columns:1.7em 1fr auto;gap:6px;align-items:baseline;width:100%;text-align:left;padding:8px 20px}#lList button:hover{background:var(--line)}#lList i{font-style:normal;color:var(--soft)}#lList em{font-style:normal;font-size:14px;color:var(--soft)}
+#lList button[aria-current=true]{background:var(--hot);color:var(--on);font-weight:700}#lList button[aria-current=true] :is(i,em){color:inherit}
+#lgo button{background:var(--line);color:var(--ink)}#lgo button[aria-pressed=true]{background:var(--hot);color:var(--on)}
+#card .act{display:grid;gap:8px;margin:0 0 14px}#card .act button{background:var(--line);border-radius:6px;padding:8px 12px;font-weight:500}#card .act button:first-child{background:var(--hot);color:var(--on);font-weight:700}
+#fade{position:absolute;inset:0;background:var(--bg);display:grid;place-content:center;font-size:18px;z-index:6}
+body:not(.inlib) .lib,body.inlib :is(.map,#card,#list,#inst,#nav,#labels,#walk,#cr){display:none!important}
 [hidden]{display:none!important}
 @media(max-width:760px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:56% 44%}main{grid-row:1}aside{grid-row:2}
-header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.go{padding:0 16px 10px}.bar{top:8px;right:8px;gap:6px}.seg button{padding:0 10px}#walk{left:8px;transform:none;width:calc(100% - 68px);padding:8px 10px}#nav{right:8px;grid-auto-flow:column;bottom:30px}main:has(#walk:not([hidden])) #nav{display:none}#walk{bottom:30px;width:calc(100% - 16px)}#labels button{font-size:13px}}
+header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.go{padding:0 16px 10px}.bar{top:8px;right:8px;gap:6px}.seg button{padding:0 10px}#walk{left:8px;transform:none;width:calc(100% - 68px);padding:8px 10px}#nav{right:8px;grid-auto-flow:column;bottom:30px}main:has(#walk:not([hidden])) #nav{display:none}#walk{bottom:30px;width:calc(100% - 16px)}#labels button,#lm button{font-size:13px}#lbar{bottom:8px;width:calc(100% - 16px);padding:8px 10px}#lbar b{font-size:16px}#lbar span{margin-bottom:4px;line-height:1.35}#lbar .r{gap:6px}#lbar #lX{display:none}#lbar .r>button,#lbar .seg button{padding:0 10px;font-size:14px}}
 </style></head><body>
-<aside><header><h1>고창읍 입체 관광지도</h1><p>실제 지형 위에 건물 3,300여 채를 세웠습니다. 끌어서 돌리고, 굴려서 다가가십시오.</p></header>
-<div class="go"><button id="bWalk">성벽 걷기</button><button id="bTown">읍내 걷기</button><button id="bTour">둘러보기</button></div>
-<div id="side"><section id="card" aria-live="polite"></section><nav id="list" aria-label="명소 목록"></nav>
+<aside><header><h1 id="h1">고창읍 입체 관광지도</h1><p id="hp">실제 지형 위에 건물 3,300여 채를 세웠습니다. 끌어서 돌리고, 굴려서 다가가십시오.</p></header>
+<div class="go map"><button id="bWalk">성벽 걷기</button><button id="bTown">읍내 걷기</button><button id="bTour">둘러보기</button></div>
+<div class="go lib" id="lgo" role="group" aria-label="도서관 보는 방법"></div>
+<div id="side"><section id="lib" class="lib"><button id="lOut">← 읍내 지도로 나가기</button>
+<div id="lCard" aria-live="polite"></div>
+<div class="sec"><h3>관람 코스</h3><div class="dt" id="lCo"></div><p id="lCn"></p></div><nav id="lList" aria-label="관람 순서"></nav>
+<div class="sec"><h3>이용 안내</h3><dl><div><dt>시간</dt><dd>평일 09:00–22:00 · 주말 09:00–18:00</dd></div><div><dt>쉬는 날</dt><dd>월요일, 법정 공휴일</dd></div><div><dt>요금</dt><dd>무료</dd></div><div><dt>주소</dt><dd>고창읍 중앙로 340</dd></div><div><dt>전화</dt><dd><a href="tel:0635602420">063-560-2420</a></dd></div></dl><p>읽는 분들이 있는 곳입니다. 목소리와 셔터 소리를 낮추어 주십시오.</p></div>
+<details><summary>도서관 자료와 한계</summary><ul>
+<li>크기와 방 배치, 비스듬한 용마루와 책장벽, 뚫린 자리는 <a href="https://www.archdaily.com/1183791/gochang-hwang-yunseok-library-hyunjoon-yoo-plus-partners">공개된 설계 도면과 사진</a>을 보고 새로 만들었습니다. 측량한 값이 아니어서 치수는 어림입니다.</li>
+<li>가구와 책, 사람, 전시 진열대, 벽 글씨의 자리는 추정이거나 꾸민 것입니다. 지하의 방 나눔과 바깥 거리 모습도 간추렸습니다.</li>
+<li>층별 시설과 이야기는 <a href="https://jjan.kr/article/20251215500239">전북일보</a>, <a href="https://seoul.co.kr/news/plan/sentence-travel/2026/06/19/20260619014001">서울신문</a>, <a href="https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=3187676a-aaf5-4014-9020-9118ee73df41">대한민국 구석구석</a>을, 황윤석과 이재난고는 <a href="https://encykorea.aks.ac.kr/Article/E0045728">한국민족문화대백과사전</a>을 따랐습니다.</li>
+<li>관람 시간의 길이는 이 지도에서 권하는 어림값입니다. 전시와 행사, 닫힌 방은 방문 전에 전화로 확인하십시오.</li></ul></details></section><section id="card" aria-live="polite"></section><nav id="list" aria-label="명소 목록"></nav>
 <div id="inst"><button id="bInst">기기에 설치하기</button><p id="instT" hidden></p></div>
-<details><summary>자료와 한계</summary><ul>
+<details class="map"><summary>자료와 한계</summary><ul>
 <li>건물 윤곽과 길, 성벽은 <a href="https://www.openstreetmap.org/copyright">오픈스트리트맵</a> 자료이며, 빠진 건물은 <a href="https://doi.org/10.5281/zenodo.8174931">동아시아 건물 윤곽 자료</a>로 보충하였습니다.</li>
 <li>지형은 <a href="https://registry.opendata.aws/terrain-tiles/">공개 고도 자료</a>를 다듬은 것으로 과장 없이 실제 비율입니다. 숲과 논밭은 <a href="https://esa-worldcover.org/">유럽우주국 토지피복 자료(2021년)</a>를 따랐습니다.</li>
 <li>층수 기록이 없는 건물의 높이, 벽과 지붕의 색, 나무의 자리는 추정입니다. 최근에 짓거나 헐린 건물은 다를 수 있습니다.</li>
@@ -71,11 +96,13 @@ header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.g
 <main id="stage"><div id="labels"></div>
 <div class="bar"><div class="seg" id="sSeason" role="group" aria-label="계절"></div><div class="seg" id="sTime" role="group" aria-label="시간대"></div></div>
 <div id="nav"><button id="nIn" aria-label="다가가기">+</button><button id="nOut" aria-label="물러나기">−</button><button id="nN" aria-label="북쪽을 위로"><svg width="22" height="26" viewBox="0 0 22 26"><path d="M11 1l7 13H4z" fill="#ff6f9c"/><path d="M11 25l7-11H4z" fill="#f3f7f1"/></svg></button><button id="nL" aria-label="이름표 켜고 끄기" aria-pressed="true" style="font-size:16px">이름</button></div>
-<div id="walk" hidden><b id="wT"></b><span id="wS"></span><div class="r"><button id="wP">멈춤</button><input id="wR" type="range" min="0" max="1000" value="0" aria-label="걸은 정도"><button id="wX">마치기</button></div></div>
-<div id="tip" hidden></div>
+<div id="walk" hidden><b id="wT"></b><span id="wS"></span><div class="r"><button id="wP">멈춤</button><input id="wR" type="range" min="0" max="1000" value="0" aria-label="걸은 정도"><button id="wL" hidden>안으로 들어가기</button><button id="wX">마치기</button></div></div>
+<div id="lm" class="lib"></div>
+<div id="lbar" class="lib"><b id="lT"></b><span id="lS"></span><div class="r"><button id="lB">이전</button><button id="lP">멈춤</button><button id="lN">다음</button><div class="seg" id="lF" role="group" aria-label="층"></div><button id="lV" aria-pressed="false">소리로 듣기</button><button id="lX">나가기</button></div></div>
+<div id="tip" hidden></div><div id="fade" hidden></div>
 <div id="cr">지도 자료 © <a href="https://www.openstreetmap.org/copyright">오픈스트리트맵 기여자</a></div>
 <div id="load">고창읍의 땅과 집을 세우고 있습니다</div></main>
-<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="places.js"></script><script src="data.js"></script><script src="app.js"></script>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="places.js"></script><script src="data.js"></script><script src="library.js"></script><script src="app.js"></script>
 <script>{let ask=null;const b=document.getElementById('bInst'),t=document.getElementById('instT'),box=document.getElementById('inst');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)box.hidden=true;
