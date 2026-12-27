@@ -91,7 +91,7 @@ G.b.forEach((b,i)=>{let p=pts(b[2]);if(p.length<3||/황윤석/.test(b[3]))return
  const o=obb(p),fit=a/(o.w*o.d);let gable=(k==6&&fit>.72)||k==5||k==7&&fit>.8;
  if(/등보통학교 강당/.test(nm)){wc='#a94f3b';rc='#5b6064';gable=true;h=6.5}if(/전통시장/.test(nm)){wc='#d9dfe0';rc='#93abb2'}{const D=(x,z)=>Math.hypot(o.x-x,o.z-z)<14;if(D(-108,-25)||D(-149,-13)||/판소리박물관/.test(nm)){rc='#50565b';wc='#e9e0cf'}}if(k==3){wc='#e9f1f0';rc='#dfeceb'}if(k==7&&!gable)rc='#5b86b3';
  const A=(k==1||k==2||k==0)&&!gable?W:L;
- if(gable||k==4){const f=fr(o,0),e=k==4?0:k==7?.2:.6,w=o.w/2+e,d=o.d/2+e;feet.push([f(-w,0,-d),f(w,0,-d),f(w,0,d),f(-w,0,d)].map(q=>[q[0],q[2]]))}else feet.push(p);
+ if(gable||k==4){const f=fr(o,0),e=k==4?0:k==7?.2:.6,w=o.w/2+e,d=o.d/2+e;feet.push(Object.assign([f(-w,0,-d),f(w,0,-d),f(w,0,d),f(-w,0,d)].map(q=>[q[0],q[2]]),{t:k==4?y+3.4:y+h+Math.min(k==5?7:k==7?3:3.4,o.d/2*(k==5?.8:.5))}))}else feet.push(Object.assign(p,{t:y+h}));
  if(k==4){const f=fr(o,y);box(L,f,0,0,3,3.4,o.w,o.d,'#8f9698');for(const s of[-1,1])for(const t of[-1,1])box(L,f,s*(o.w/2-.4),t*(o.d/2-.4),-1,3,.3,.3,'#8f9698')}
  else if(gable){const f=fr(o,y),w=o.w/2,d=o.d/2,rh=Math.min(k==5?7:k==7?3:3.4,d*(k==5?.8:0?0:.5)),e=k==7?.2:.6;box(L,f,0,0,-1.5,h,o.w,o.d,wc);
   for(const s of[-1,1]){const q=[f(s*w,h,-s*-d),f(s*w,h,-s*d),f(s*w,h+rh,0)];L.tri(...q,wc)}
@@ -219,7 +219,7 @@ function seg(){for(const[id,o,cur,fn]of[['sSeason',SE,season,setSeason],['sTime'
 
 /* 걷기 길 */
 const mkPath=p=>{const o=[0];for(let i=1;i<p.length;i++)o.push(o[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][2]-p[i-1][2]));return{p,l:o,n:o[o.length-1]}};
-const at=(P,s)=>{s=Math.max(0,Math.min(P.n-.001,s));let a=0,b=P.l.length-1;while(b-a>1){const m=a+b>>1;P.l[m]<=s?a=m:b=m}const t=(s-P.l[a])/((P.l[b]-P.l[a])||1),A=P.p[a],B=P.p[b];return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t]};
+const at=(P,s)=>{s=Math.max(0,Math.min(P.n-.001,s));let a=0,b=P.l.length-1;while(b-a>1){const m=a+b>>1;P.l[m]<=s?a=m:b=m}const t=(s-P.l[a])/((P.l[b]-P.l[a])||1),A=P.p[a],B=P.p[b];return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t,(A[3]||0)+((B[3]||0)-(A[3]||0))*t]};
 const mid=(o,y)=>[o.x,y,o.z],wallP=mkPath([mid(gN,dk[0]),...wA,mid(gW,dk[1]),...wB,mid(gE,dk[2]),...wC,mid(gN,dk[0])]);
 /* 길이 건물에 붙거나 파고들면 시야가 벽에 가려집니다. 화면에 그려진 건물에서 GAP미터 넘게 떨어지도록 빈 쪽으로 비켜 냅니다. */
 const GAP=3.4,SHIFT=6,FB=feet.map(f=>{const x=f.map(q=>q[0]),z=f.map(q=>q[1]);return[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]});
@@ -232,7 +232,14 @@ function clearWay(p){const n=p.length,K=SHIFT*4+1,O=[...Array(K).keys()].map(k=>
   C=O.map((o,k)=>{let b=1e18,w=0;if(!i)b=0;else for(let j=Math.max(0,k-6);j<=Math.min(K-1,k+6);j++){const c=C[j]+(O[j]-o)**2*.5;if(c<b){b=c;w=j}}bk.push(w);return b+own[k]});from.push(bk)});
  let k=C.indexOf(Math.min(...C));const o=[];for(let i=n-1;i>=0;i--){o[i]=O[k];k=from[i][k]}
  return p.map((q,i)=>[q[0]+nor[i][0]*o[i],q[1]+nor[i][1]*o[i]])}
-const onLand=p=>mkPath(clearWay(p).map(q=>[q[0],H(q[0],q[1])+.3,q[1]]));
+// 골목이 좁아 비켜 설 자리가 없는 곳에서는 눈높이를 지붕 위로 올립니다. 앞쪽 시야의 열에 여섯 넘게 LOOK미터 안에서 막히는 지점을 찾습니다
+const EYE=2.6,LOOK=9,UPMAX=9;
+function lift(P){const n=P.p.length,need=P.p.map((q,i)=>{const s=P.l[i],b=at(P,Math.min(P.n,s+16)),ya=Math.atan2(b[0]-q[0],b[2]-q[2]),nb=near(q[0],q[2],LOOK);if(P.n-s<17||!nb.length)return 0;let hit=0,up=0;
+  for(let j=-6;j<=6;j++){const a=ya+j*.0815,dx=Math.sin(a),dz=Math.cos(a);let m=LOOK,top=0;for(const f of nb)f.forEach((v,g)=>{const c=f[(g+1)%f.length],ex=c[0]-v[0],ez=c[1]-v[1],D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)return;const t=((v[0]-q[0])*ez-(v[1]-q[2])*ex)/D,u=((v[0]-q[0])*dz-(v[1]-q[2])*dx)/D;if(t>0&&t<m&&u>=0&&u<=1){m=t;top=f.t}});if(m<LOOK){hit++;const r=top+1.6-q[1]-EYE;if(r<=UPMAX)up=Math.max(up,r)}}
+  return hit>7?up:0});
+ let h=need.map((v,i)=>Math.max(...need.slice(Math.max(0,i-2),i+3)));for(let r=0;r<3;r++)h=h.map((v,i)=>{const w=h.slice(Math.max(0,i-1),i+2);return w.reduce((a,b)=>a+b,0)/w.length});
+ P.p.forEach((q,i)=>q[3]=h[i]);return P}
+const onLand=p=>lift(mkPath(clearWay(p).map(q=>[q[0],H(q[0],q[1])+.3,q[1]])));
 const RT=G.rt,ch=['전통시장>중앙동 당산','중앙동 당산>중거리 당산','중거리 당산>판소리박물관','판소리박물관>신재효 고택','신재효 고택>공북루'],tp=[];let tl=0;const marks=[[0,'전통시장']];
 ch.forEach(k=>{const p=pts(RT[k][1]);tl+=RT[k][0];marks.push([tl,k.split('>')[1]]);tp.push(...dens(p,5))});
 {let c=0,i=0;while(i<tp.length-1&&near(...tp[i],0).some(f=>inside(...tp[i],f))){c+=Math.hypot(tp[i+1][0]-tp[i][0],tp[i+1][1]-tp[i][1]);i++}tp.splice(0,i);tl=Math.round(tl-c);marks.forEach((m,j)=>{if(j)m[0]-=c})}// 시장 건물 안에서 시작하던 앞머리를 덜어 내고 문밖에서 걷기를 시작합니다
@@ -281,17 +288,19 @@ let VW=1,VH=1;const fit=()=>{VW=stage.clientWidth||1;VH=stage.clientHeight||1;re
 let UI=[];const uiEl=[document.querySelector('.bar'),$('nav'),$('walk'),$('cr')],uiBox=()=>{const s=stage.getBoundingClientRect();UI=uiEl.flatMap(e=>[...(e.id=='walk'||e.id=='cr'?[e]:e.children)]).map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top])};
 {const o=new ResizeObserver(uiBox);[stage,...uiEl].forEach(e=>o.observe(e))}uiBox();
 const pv=new T.Vector3,ordr=[...PL_].sort((a,b)=>b.pr-a.pr);
-function labels(){const used=[];for(const p of p0()){const d=cam.position.distanceTo(pv.set(p.x,p.top,p.z));pv.project(cam);let ok=showL&&pv.z<1&&Math.abs(pv.x)<1.02&&Math.abs(pv.y)<1&&(p==cur||d<(p.pr>=7?9000:p.pr>=5?3200:1100));
-  if(walk&&d<14)ok=false;if(ok){const w=p.w||(p.w=p.n.length*14+22),x=(pv.x+1)/2*VW,y=(1-pv.y)/2*VH-44;if(UI.some(r=>x+w/2>r[0]&&x-w/2<r[2]&&y+28>r[1]&&y<r[3])||p!=cur&&used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<32))ok=false;else{used.push([x,y,w]);p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`}}
+// 걷는 동안에는 목적지 이름표를 가장 먼저 놓고, 위쪽 단추에 걸리면 그 아래로 내립니다
+const goal=()=>walk&&WK[walk.k].m?PL_.find(p=>p.n.startsWith(WK[walk.k].m.slice(-1)[0][1])):null;
+function labels(){const used=[],gl=goal();for(const p of p0()){const d=cam.position.distanceTo(pv.set(p.x,p.top,p.z));pv.project(cam);let ok=showL&&pv.z<1&&Math.abs(pv.x)<1.02&&Math.abs(pv.y)<1&&(p==cur||d<(p.pr>=7?9000:p.pr>=5?3200:1100));
+  if(walk&&d<14)ok=false;if(ok){const w=p.w||(p.w=p.n.length*14+22),x=(pv.x+1)/2*VW;let y=(1-pv.y)/2*VH-44;if(p==gl)for(const r of UI)if(r[1]<40&&x+w/2>r[0]&&x-w/2<r[2]&&y+28>r[1]&&y<r[3])y=r[3]+4;if(UI.some(r=>x+w/2>r[0]&&x-w/2<r[2]&&y+28>r[1]&&y<r[3])||p!=cur&&used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<32))ok=false;else{used.push([x,y,w]);p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`}}
   const v=ok?'visible':'hidden';if(p.vis!=v)p.el.style.visibility=p.vis=v}}
-const p0=()=>cur?[cur,...ordr.filter(p=>p!=cur)]:ordr;
+const p0=()=>{const f=[...new Set([goal(),cur])].filter(Boolean);return f.length?[...f,...ordr.filter(p=>!f.includes(p))]:ordr};
 let last=performance.now();const vA=new T.Vector3,vB=new T.Vector3;let yaw=null;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(LIB.on){LIB.step(dt);requestAnimationFrame(frame);return}
  if(fly){let t=Math.min(1,(now-fly.t0)/fly.ms);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;ctl.target.lerpVectors(fly.ta,fly.tb,e);const g=H(cam.position.x,cam.position.z)+4;if(cam.position.y<g)cam.position.y=g;cam.lookAt(ctl.target);if(t>=1){fly=null;ctl.enabled=!walk}}
- else if(walk){const w=walk,P=w.P;if(w.run){w.s+=w.v*dt;if(w.s>=P.n){w.s=P.n;w.run=false;$('wP').textContent='다시 걷기';$('wL').hidden=w.k!='tolib'}}const a=at(P,w.s),b=at(P,Math.min(P.n,w.s+16)),gd=w.k=='wall'?Math.min(...[gN,gW,gE].map(o=>Math.hypot(o.x-a[0],o.z-a[2]))):0,up=w.k=='wall'?1.7+1.7*Math.min(1,Math.max(0,(gd-9)/14)):2.6;if(w.s>P.n-17){const c=at(P,P.n-18);b[0]=a[0]+a[0]-c[0]||b[0];b[2]=a[2]+a[2]-c[2]||b[2];b[1]=a[1]}
+ else if(walk){const w=walk,P=w.P;if(w.run){w.s+=w.v*dt;if(w.s>=P.n){w.s=P.n;w.run=false;$('wP').textContent='다시 걷기';$('wL').hidden=w.k!='tolib'}}const a=at(P,w.s),b=at(P,Math.min(P.n,w.s+16)),gd=w.k=='wall'?Math.min(...[gN,gW,gE].map(o=>Math.hypot(o.x-a[0],o.z-a[2]))):0,up=w.k=='wall'?1.7+1.7*Math.min(1,Math.max(0,(gd-9)/14)):EYE+a[3];if(w.s>P.n-17){const c=at(P,P.n-18);b[0]=a[0]+a[0]-c[0]||b[0];b[2]=a[2]+a[2]-c[2]||b[2];b[1]=a[1]}
   let ya=Math.atan2(b[0]-a[0],b[2]-a[2]);if(yaw==null||w.jump||!w.on)yaw=ya;w.on=1;w.jump=0;let df=((ya-yaw+Math.PI)%(6.28319)+6.28319)%6.28319-Math.PI;yaw+=df*Math.min(1,dt*2.2);
-  const y=a[1]+up;w.y=w.y==null?y:w.y+(y-w.y)*Math.min(1,dt*5);cam.position.set(a[0],Math.max(w.y,a[1]+1.4),a[2]);const q=yaw+w.look,k=w.tilt-.06;cam.lookAt(a[0]+Math.sin(q)*20,cam.position.y+k*20,a[2]+Math.cos(q)*20);ctl.target.set(b[0],b[1],b[2]);
-  $('wR').value=w.s/P.n*1000;const tot=WK[w.k].n,dn=Math.round(w.s/P.n*tot);let tx=dn.toLocaleString('ko')+' / '+tot.toLocaleString('ko')+'m';if(w.k=='wall'){tx+=w.s<w.P.n*.02?' · 한 바퀴 돌면 다리 병이 낫고, 두 바퀴면 무병장수, 세 바퀴면 극락왕생이라 전합니다':' · 끌어서 사방을 둘러보십시오'}else{const m=WK[w.k].m.find(q=>q[0]>=dn);tx+=m?' · 다음은 '+m[1]:''}if($('wS').textContent!=tx)$('wS').textContent=tx}
+  const y=a[1]+up;w.y=w.y==null?y:w.y+(y-w.y)*Math.min(1,dt*5);cam.position.set(a[0],Math.max(w.y,a[1]+1.4),a[2]);const q=yaw+w.look,k=w.tilt-.06-(w.k=='wall'?0:a[3]*.025);cam.lookAt(a[0]+Math.sin(q)*20,cam.position.y+k*20,a[2]+Math.cos(q)*20);ctl.target.set(b[0],b[1],b[2]);
+  $('wR').value=w.s/P.n*1000;const tot=WK[w.k].n,dn=Math.round(w.s/P.n*tot);let tx=dn.toLocaleString('ko')+' / '+tot.toLocaleString('ko')+'m';if(w.k=='wall'){tx+=w.s<w.P.n*.02?' · 한 바퀴 돌면 다리 병이 낫고, 두 바퀴면 무병장수, 세 바퀴면 극락왕생이라 전합니다':' · 끌어서 사방을 둘러보십시오'}else{const m=WK[w.k].m.find(q=>q[0]>=dn);tx+=a[3]>3?' · 골목이 좁아 지붕 위에서 봅니다':m?' · 다음은 '+m[1]:''}if($('wS').textContent!=tx)$('wS').textContent=tx}
  else{ctl.update();const g=H(cam.position.x,cam.position.z)+2.5;if(cam.position.y<g)cam.position.y=g;const t=ctl.target;t.x=Math.max(X0+100,Math.min(X0+(NX-6)*S,t.x));t.z=Math.max(Z0+100,Math.min(Z0+(NZ-6)*S,t.z));
   if(tour){tour.t+=dt;vA.copy(cam.position).sub(t).applyAxisAngle(vB.set(0,1,0),calm?0:dt*.07);cam.position.copy(t).add(vA);if(tour.t>8){tour.t=0;tour.i=(tour.i+1)%tour.l.length;go(PL_.find(p=>p.id==tour.l[tour.i]),1);$('side').scrollTop=0}}}
  sky.position.copy(cam.position);for(const k in WK)if(WK[k].rib)WK[k].rib.visible=walk?walk.k==k:k=='town';shade();ren.render(sc,cam);labels();requestAnimationFrame(frame)}
