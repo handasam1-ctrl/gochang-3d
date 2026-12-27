@@ -84,12 +84,14 @@ function box(A,f,u,v,h0,h1,w,d,c,top){const a=f(u-w/2,h0,v-d/2),b=f(u+w/2,h0,v-d
 /* 일반 건물 */
 const W=new Acc,L=new Acc,own=[];
 const roofC=['#3f73ad','#3f73ad','#8d8f8e','#a3543f','#4c8a6a','#6b7075','#b9b3a6','#2f5f96'],wallC=['#ece5d6','#e3d9c6','#f1eee6','#d8cbb5','#dfe2df','#cfa98c'];
+const feet=[];
 G.b.forEach((b,i)=>{let p=pts(b[2]);if(p.length<3||/황윤석/.test(b[3]))return;if(area(p)<0)p.reverse();const a=area(p),r=n=>hash(i*1.37,n);let h=b[1]/10,k=b[0],nm=b[3];
  const y=Math.min(...p.map(q=>H(q[0],q[1])));let wc=wallC[r(1)*6|0],rc=roofC[r(2)*8|0];const st=[W.p.length,L.p.length];
  if(k==1){wc=['#f2efe8','#e9e3d6','#eceff0'][r(1)*3|0];rc='#9aa09f'}if(k==2){wc='#eee6d8';rc='#a9ada9'}if(k==5){wc='#d9b39b';rc='#7a4b3e'}
  const o=obb(p),fit=a/(o.w*o.d);let gable=(k==6&&fit>.72)||k==5||k==7&&fit>.8;
  if(/등보통학교 강당/.test(nm)){wc='#a94f3b';rc='#5b6064';gable=true;h=6.5}if(/전통시장/.test(nm)){wc='#d9dfe0';rc='#93abb2'}{const D=(x,z)=>Math.hypot(o.x-x,o.z-z)<14;if(D(-108,-25)||D(-149,-13)||/판소리박물관/.test(nm)){rc='#50565b';wc='#e9e0cf'}}if(k==3){wc='#e9f1f0';rc='#dfeceb'}if(k==7&&!gable)rc='#5b86b3';
  const A=(k==1||k==2||k==0)&&!gable?W:L;
+ if(gable||k==4){const f=fr(o,0),e=k==4?0:k==7?.2:.6,w=o.w/2+e,d=o.d/2+e;feet.push([f(-w,0,-d),f(w,0,-d),f(w,0,d),f(-w,0,d)].map(q=>[q[0],q[2]]))}else feet.push(p);
  if(k==4){const f=fr(o,y);box(L,f,0,0,3,3.4,o.w,o.d,'#8f9698');for(const s of[-1,1])for(const t of[-1,1])box(L,f,s*(o.w/2-.4),t*(o.d/2-.4),-1,3,.3,.3,'#8f9698')}
  else if(gable){const f=fr(o,y),w=o.w/2,d=o.d/2,rh=Math.min(k==5?7:k==7?3:3.4,d*(k==5?.8:0?0:.5)),e=k==7?.2:.6;box(L,f,0,0,-1.5,h,o.w,o.d,wc);
   for(const s of[-1,1]){const q=[f(s*w,h,-s*-d),f(s*w,h,-s*d),f(s*w,h+rh,0)];L.tri(...q,wc)}
@@ -219,9 +221,23 @@ function seg(){for(const[id,o,cur,fn]of[['sSeason',SE,season,setSeason],['sTime'
 const mkPath=p=>{const o=[0];for(let i=1;i<p.length;i++)o.push(o[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][2]-p[i-1][2]));return{p,l:o,n:o[o.length-1]}};
 const at=(P,s)=>{s=Math.max(0,Math.min(P.n-.001,s));let a=0,b=P.l.length-1;while(b-a>1){const m=a+b>>1;P.l[m]<=s?a=m:b=m}const t=(s-P.l[a])/((P.l[b]-P.l[a])||1),A=P.p[a],B=P.p[b];return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t]};
 const mid=(o,y)=>[o.x,y,o.z],wallP=mkPath([mid(gN,dk[0]),...wA,mid(gW,dk[1]),...wB,mid(gE,dk[2]),...wC,mid(gN,dk[0])]);
+/* 길이 건물에 붙거나 파고들면 시야가 벽에 가려집니다. 화면에 그려진 건물에서 GAP미터 넘게 떨어지도록 빈 쪽으로 비켜 냅니다. */
+const GAP=3.4,SHIFT=6,FB=feet.map(f=>{const x=f.map(q=>q[0]),z=f.map(q=>q[1]);return[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]});
+const near=(x,z,r)=>feet.filter((f,i)=>x>FB[i][0]-r&&x<FB[i][2]+r&&z>FB[i][1]-r&&z<FB[i][3]+r);
+const inside=(x,z,f)=>{let r=false;for(let i=0,j=f.length-1;i<f.length;j=i++){const a=f[i],b=f[j];if(a[1]>z!=b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+const dist=(x,z,f)=>{let m=1e9;f.forEach((a,i)=>{const b=f[(i+1)%f.length],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))});return inside(x,z,f)?-m:m};
+// 지점마다 길 좌우로 SHIFT미터까지 자리를 견주어, 벽에서 멀고 덜 꺾이는 자리를 차례로 잇습니다. 끝점은 그대로 둡니다
+function clearWay(p){const n=p.length,K=SHIFT*4+1,O=[...Array(K).keys()].map(k=>k/2-SHIFT),nor=p.map((q,i)=>{const a=p[Math.max(0,i-2)],b=p[Math.min(n-1,i+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/l,(b[0]-a[0])/l]}),from=[];
+ let C=O.map(()=>0);p.forEach((q,i)=>{const nb=near(q[0],q[1],SHIFT+GAP),own=O.map(o=>{const x=q[0]+nor[i][0]*o,z=q[1]+nor[i][1]*o,m=Math.min(GAP,...nb.map(f=>dist(x,z,f)));return i==n-1?(o?1e9:0):(GAP-m)**2*(m<0?4:1)+o*o*.02}),bk=[];
+  C=O.map((o,k)=>{let b=1e18,w=0;if(!i)b=0;else for(let j=Math.max(0,k-6);j<=Math.min(K-1,k+6);j++){const c=C[j]+(O[j]-o)**2*.5;if(c<b){b=c;w=j}}bk.push(w);return b+own[k]});from.push(bk)});
+ let k=C.indexOf(Math.min(...C));const o=[];for(let i=n-1;i>=0;i--){o[i]=O[k];k=from[i][k]}
+ return p.map((q,i)=>[q[0]+nor[i][0]*o[i],q[1]+nor[i][1]*o[i]])}
+const onLand=p=>mkPath(clearWay(p).map(q=>[q[0],H(q[0],q[1])+.3,q[1]]));
 const RT=G.rt,ch=['전통시장>중앙동 당산','중앙동 당산>중거리 당산','중거리 당산>판소리박물관','판소리박물관>신재효 고택','신재효 고택>공북루'],tp=[];let tl=0;const marks=[[0,'전통시장']];
-ch.forEach(k=>{const p=pts(RT[k][1]);tl+=RT[k][0];marks.push([tl,k.split('>')[1]]);tp.push(...dens(p,5).map(q=>[q[0],H(q[0],q[1])+.3,q[1]]))});const townP=mkPath(tp);
-const xP=k=>mkPath(dens(pts(RT[k][1]),5).map(q=>[q[0],H(q[0],q[1])+.3,q[1]]));
+ch.forEach(k=>{const p=pts(RT[k][1]);tl+=RT[k][0];marks.push([tl,k.split('>')[1]]);tp.push(...dens(p,5))});
+{let c=0,i=0;while(i<tp.length-1&&near(...tp[i],0).some(f=>inside(...tp[i],f))){c+=Math.hypot(tp[i+1][0]-tp[i][0],tp[i+1][1]-tp[i][1]);i++}tp.splice(0,i);tl=Math.round(tl-c);marks.forEach((m,j)=>{if(j)m[0]-=c})}// 시장 건물 안에서 시작하던 앞머리를 덜어 내고 문밖에서 걷기를 시작합니다
+const townP=onLand(tp);
+const xP=k=>onLand(dens(pts(RT[k][1]),5));
 const WK={wall:{P:wallP,t:'성벽 걷기',n:1684},town:{P:townP,t:'읍내 걷기 · 시장에서 공북루까지',n:tl,m:marks},tolib:{P:xP('공북루>황윤석도서관'),t:'공북루에서 도서관까지',n:RT['공북루>황윤석도서관'][0],m:[[0,'공북루'],[RT['공북루>황윤석도서관'][0],'고창황윤석도서관']]},tohy:{P:xP('황윤석도서관>향교'),t:'도서관에서 향교까지',n:RT['황윤석도서관>향교'][0],m:[[0,'고창황윤석도서관'],[RT['황윤석도서관>향교'][0],'고창향교']]}};
 for(const k of['town','tolib','tohy']){const w=.9,p=dens(WK[k].P.p.map(q=>[q[0],q[2]]),5).filter((q,i,a)=>!i||Math.hypot(q[0]-a[i-1][0],q[1]-a[i-1][1])>.4);const R=new Acc,e=(i,s)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=p[i][0]-(b[1]-a[1])/l*w*s,z=p[i][1]+(b[0]-a[0])/l*w*s;return[x,H(x,z)+.4,z]};for(let i=0;i<p.length-1;i++)R.quad(e(i,-1),e(i,1),e(i+1,1),e(i+1,-1),'#ff3f7d')
  const rib=WK[k].rib=R.mesh(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));rib.castShadow=rib.receiveShadow=false}
@@ -261,9 +277,12 @@ $('nL').onclick=()=>{showL=!showL;$('nL').setAttribute('aria-pressed',showL);$('
 let dirty=true;const lt=new T.Vector3(1e9,0,0);let ld=0;
 function shade(){const c=walk?cam.position:ctl.target,d=walk?120:cam.position.distanceTo(ctl.target),r=Math.max(70,Math.min(1600,d*1.1));if(!dirty&&lt.distanceTo(c)<r*.15&&Math.abs(ld-r)<r*.15)return;dirty=false;lt.copy(c);ld=r;const s=sun.shadow.camera,v=TI[time].dir;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=6000;s.updateProjectionMatrix();sun.target.position.copy(c);sun.position.set(c.x+v[0]*2500,c.y+v[1]*2500,c.z+v[2]*2500);sun.shadow.normalBias=r/900+.05;ren.shadowMap.needsUpdate=true}
 let VW=1,VH=1;const fit=()=>{VW=stage.clientWidth||1;VH=stage.clientHeight||1;ren.setSize(VW,VH);cam.aspect=VW/VH;cam.fov=VW<VH?58:48;cam.updateProjectionMatrix();LIB.fit(VW,VH)};const roS=new ResizeObserver(fit);roS.observe(stage);fit();
+// 단추와 안내판이 차지한 자리입니다. 이 자리에 걸리는 이름표는 감추어 글자가 반쯤 가려지지 않게 합니다
+let UI=[];const uiEl=[document.querySelector('.bar'),$('nav'),$('walk'),$('cr')],uiBox=()=>{const s=stage.getBoundingClientRect();UI=uiEl.flatMap(e=>[...(e.id=='walk'||e.id=='cr'?[e]:e.children)]).map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top])};
+{const o=new ResizeObserver(uiBox);[stage,...uiEl].forEach(e=>o.observe(e))}uiBox();
 const pv=new T.Vector3,ordr=[...PL_].sort((a,b)=>b.pr-a.pr);
 function labels(){const used=[];for(const p of p0()){const d=cam.position.distanceTo(pv.set(p.x,p.top,p.z));pv.project(cam);let ok=showL&&pv.z<1&&Math.abs(pv.x)<1.02&&Math.abs(pv.y)<1&&(p==cur||d<(p.pr>=7?9000:p.pr>=5?3200:1100));
-  if(walk&&d<14)ok=false;if(ok){const w=p.w||(p.w=p.n.length*14+22),x=(pv.x+1)/2*VW,y=(1-pv.y)/2*VH-44;if(p!=cur&&used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<32))ok=false;else{used.push([x,y,w]);p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`}}
+  if(walk&&d<14)ok=false;if(ok){const w=p.w||(p.w=p.n.length*14+22),x=(pv.x+1)/2*VW,y=(1-pv.y)/2*VH-44;if(UI.some(r=>x+w/2>r[0]&&x-w/2<r[2]&&y+28>r[1]&&y<r[3])||p!=cur&&used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<32))ok=false;else{used.push([x,y,w]);p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`}}
   const v=ok?'visible':'hidden';if(p.vis!=v)p.el.style.visibility=p.vis=v}}
 const p0=()=>cur?[cur,...ordr.filter(p=>p!=cur)]:ordr;
 let last=performance.now();const vA=new T.Vector3,vB=new T.Vector3;let yaw=null;

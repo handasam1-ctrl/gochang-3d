@@ -89,7 +89,7 @@ header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.g
 <li>관람 시간의 길이는 이 지도에서 권하는 어림값입니다. 전시와 행사, 닫힌 방은 방문 전에 전화로 확인하십시오.</li></ul></details></section><section id="card" aria-live="polite"></section><nav id="list" aria-label="명소 목록"></nav>
 <div id="inst"><button id="bInst">기기에 설치하기</button><p id="instT" hidden></p></div>
 <details class="map"><summary>자료와 한계</summary><ul>
-<li>이 지도의 판: 2026년 12월 24일, 도서관 내부 관람을 더함</li>
+<li>이 지도의 판: 2026년 12월 28일, 읍내 걷기와 이름표가 가려지던 곳을 고침</li>
 <li>건물 윤곽과 길, 성벽은 <a href="https://www.openstreetmap.org/copyright">오픈스트리트맵</a> 자료이며, 빠진 건물은 <a href="https://doi.org/10.5281/zenodo.8174931">동아시아 건물 윤곽 자료</a>로 보충하였습니다.</li>
 <li>지형은 <a href="https://registry.opendata.aws/terrain-tiles/">공개 고도 자료</a>를 다듬은 것으로 과장 없이 실제 비율입니다. 숲과 논밭은 <a href="https://esa-worldcover.org/">유럽우주국 토지피복 자료(2021년)</a>를 따랐습니다.</li>
 <li>층수 기록이 없는 건물의 높이, 벽과 지붕의 색, 나무의 자리는 추정입니다. 최근에 짓거나 헐린 건물은 다를 수 있습니다.</li>
@@ -104,7 +104,7 @@ header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.g
 <div id="tip" hidden></div><div id="fade" hidden></div>
 <div id="cr">지도 자료 © <a href="https://www.openstreetmap.org/copyright">오픈스트리트맵 기여자</a></div>
 <div id="load">고창읍의 땅과 집을 세우고 있습니다</div></main>
-<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="places.js?v=3"></script><script src="data.js"></script><script src="library.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="places.js?v=4"></script><script src="data.js"></script><script src="library.js?v=3"></script><script src="app.js?v=4"></script>
 <script>{let ask=null;const b=document.getElementById('bInst'),t=document.getElementById('instT'),box=document.getElementById('inst');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)box.hidden=true;
