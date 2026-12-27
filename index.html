@@ -106,7 +106,7 @@ header{padding:10px 16px 8px}h1{font-size:23px;margin:0}header p{display:none}.g
 <div id="load">고창읍의 땅과 집을 세우고 있습니다</div></main>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="places.js?v=4"></script><script src="data.js"></script><script src="library.js?v=3"></script><script src="app.js?v=5"></script>
 <script>{let ask=null;const b=document.getElementById('bInst'),t=document.getElementById('instT'),box=document.getElementById('inst');
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>{if(!document.hidden)r.update().catch(()=>{})};up();document.addEventListener('visibilitychange',up)}).catch(()=>{});
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)box.hidden=true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>box.hidden=true);
 b.onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();await a.userChoice;return}t.textContent=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'화면의 공유 단추를 누르고 ‘홈 화면에 추가’를 고르십시오.':'브라우저 차림표에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 고르십시오.';t.hidden=false}}</script>
