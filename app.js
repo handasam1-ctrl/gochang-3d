@@ -245,7 +245,7 @@ ch.forEach(k=>{const p=pts(RT[k][1]);tl+=RT[k][0];marks.push([tl,k.split('>')[1]
 {let c=0,i=0;while(i<tp.length-1&&near(...tp[i],0).some(f=>inside(...tp[i],f))){c+=Math.hypot(tp[i+1][0]-tp[i][0],tp[i+1][1]-tp[i][1]);i++}tp.splice(0,i);tl=Math.round(tl-c);marks.forEach((m,j)=>{if(j)m[0]-=c})}// 시장 건물 안에서 시작하던 앞머리를 덜어 내고 문밖에서 걷기를 시작합니다
 const townP=onLand(tp);
 const xP=k=>onLand(dens(pts(RT[k][1]),5));
-const WK={wall:{P:wallP,t:'성벽 걷기',n:1684},town:{P:townP,t:'읍내 걷기 · 시장에서 공북루까지',n:tl,m:marks},tolib:{P:xP('공북루>황윤석도서관'),t:'공북루에서 도서관까지',n:RT['공북루>황윤석도서관'][0],m:[[0,'공북루'],[RT['공북루>황윤석도서관'][0],'고창황윤석도서관']]},tohy:{P:xP('황윤석도서관>향교'),t:'도서관에서 향교까지',n:RT['황윤석도서관>향교'][0],m:[[0,'고창황윤석도서관'],[RT['황윤석도서관>향교'][0],'고창향교']]}};
+const WK={wall:{P:wallP,t:'성벽 걷기',n:1684},town:{P:townP,t:'읍내 걷기 · 시장에서 공북루까지',n:tl,m:marks},tolib:{P:xP('공북루>황윤석도서관'),t:'공북루에서 도서관까지',n:RT['공북루>황윤석도서관'][0],m:[[0,'공북루'],[RT['공북루>황윤석도서관'][0],'고창황윤석도서관']]},tohy:{face:1,P:xP('황윤석도서관>향교'),t:'도서관에서 향교까지',n:RT['황윤석도서관>향교'][0],m:[[0,'고창황윤석도서관'],[RT['황윤석도서관>향교'][0],'고창향교']]}};
 for(const k of['town','tolib','tohy']){const w=.9,p=dens(WK[k].P.p.map(q=>[q[0],q[2]]),5).filter((q,i,a)=>!i||Math.hypot(q[0]-a[i-1][0],q[1]-a[i-1][1])>.4);const R=new Acc,e=(i,s)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=p[i][0]-(b[1]-a[1])/l*w*s,z=p[i][1]+(b[0]-a[0])/l*w*s;return[x,H(x,z)+.4,z]};for(let i=0;i<p.length-1;i++)R.quad(e(i,-1),e(i,1),e(i+1,1),e(i+1,-1),'#ff3f7d')
  const rib=WK[k].rib=R.mesh(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));rib.castShadow=rib.receiveShadow=false}
 
@@ -291,14 +291,17 @@ const pv=new T.Vector3,ordr=[...PL_].sort((a,b)=>b.pr-a.pr);
 // 걷는 동안에는 목적지 이름표를 가장 먼저 놓고, 위쪽 단추에 걸리면 그 아래로 내립니다
 const goal=()=>walk&&WK[walk.k].m?PL_.find(p=>p.n.startsWith(WK[walk.k].m.slice(-1)[0][1])):null;
 function labels(){const used=[],gl=goal();for(const p of p0()){const d=cam.position.distanceTo(pv.set(p.x,p.top,p.z));pv.project(cam);let ok=showL&&pv.z<1&&Math.abs(pv.x)<1.02&&Math.abs(pv.y)<1&&(p==cur||d<(p.pr>=7?9000:p.pr>=5?3200:1100));
-  if(walk&&d<14)ok=false;if(ok){const w=p.w||(p.w=p.n.length*14+22),x=(pv.x+1)/2*VW;let y=(1-pv.y)/2*VH-44;if(p==gl)for(const r of UI)if(r[1]<40&&x+w/2>r[0]&&x-w/2<r[2]&&y+28>r[1]&&y<r[3])y=r[3]+4;if(UI.some(r=>x+w/2>r[0]&&x-w/2<r[2]&&y+28>r[1]&&y<r[3])||p!=cur&&used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<32))ok=false;else{used.push([x,y,w]);p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`}}
+  if(walk&&d<14)ok=false;if(ok){const w=p.w||(p.w=p.n.length*14+22),x=(pv.x+1)/2*VW;let y=(1-pv.y)/2*VH-44;if(p==gl)for(const r of UI)if(r[1]<40&&x+w/2>r[0]&&x-w/2<r[2]&&y<r[3])y=r[3]+4;if(UI.some(r=>x+w/2>r[0]&&x-w/2<r[2]&&y+28>r[1]&&y<r[3])||p!=cur&&used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<32))ok=false;else{used.push([x,y,w]);p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`}}
   const v=ok?'visible':'hidden';if(p.vis!=v)p.el.style.visibility=p.vis=v}}
 const p0=()=>{const f=[...new Set([goal(),cur])].filter(Boolean);return f.length?[...f,...ordr.filter(p=>!f.includes(p))]:ordr};
 let last=performance.now();const vA=new T.Vector3,vB=new T.Vector3;let yaw=null;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(LIB.on){LIB.step(dt);requestAnimationFrame(frame);return}
  if(fly){let t=Math.min(1,(now-fly.t0)/fly.ms);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;ctl.target.lerpVectors(fly.ta,fly.tb,e);const g=H(cam.position.x,cam.position.z)+4;if(cam.position.y<g)cam.position.y=g;cam.lookAt(ctl.target);if(t>=1){fly=null;ctl.enabled=!walk}}
  else if(walk){const w=walk,P=w.P;if(w.run){w.s+=w.v*dt;if(w.s>=P.n){w.s=P.n;w.run=false;$('wP').textContent='다시 걷기';$('wL').hidden=w.k!='tolib'}}const a=at(P,w.s),b=at(P,Math.min(P.n,w.s+16)),gd=w.k=='wall'?Math.min(...[gN,gW,gE].map(o=>Math.hypot(o.x-a[0],o.z-a[2]))):0,up=w.k=='wall'?1.7+1.7*Math.min(1,Math.max(0,(gd-9)/14)):EYE+a[3];if(w.s>P.n-17){const c=at(P,P.n-18);b[0]=a[0]+a[0]-c[0]||b[0];b[2]=a[2]+a[2]-c[2]||b[2];b[1]=a[1]}
-  let ya=Math.atan2(b[0]-a[0],b[2]-a[2]);if(yaw==null||w.jump||!w.on)yaw=ya;w.on=1;w.jump=0;let df=((ya-yaw+Math.PI)%(6.28319)+6.28319)%6.28319-Math.PI;yaw+=df*Math.min(1,dt*2.2);
+  let ya=Math.atan2(b[0]-a[0],b[2]-a[2]);
+  // 향교 길은 길가에서 끝나므로 도착이 가까우면 향교 쪽으로 천천히 고개를 돌립니다. 다른 길은 돌리면 벽을 코앞에서 보게 되어 그대로 둡니다
+  {const g=WK[w.k].face&&goal(),t=Math.min(1,Math.max(0,(w.s-P.n+12)/12));if(g&&t){const d=((Math.atan2(g.x-a[0],g.z-a[2])-ya+Math.PI)%6.28319+6.28319)%6.28319-Math.PI;ya+=d*t*t*(3-2*t)}}
+  if(yaw==null||w.jump||!w.on)yaw=ya;w.on=1;w.jump=0;let df=((ya-yaw+Math.PI)%(6.28319)+6.28319)%6.28319-Math.PI;yaw+=df*Math.min(1,dt*2.2);
   const y=a[1]+up;w.y=w.y==null?y:w.y+(y-w.y)*Math.min(1,dt*5);cam.position.set(a[0],Math.max(w.y,a[1]+1.4),a[2]);const q=yaw+w.look,k=w.tilt-.06-(w.k=='wall'?0:a[3]*.025);cam.lookAt(a[0]+Math.sin(q)*20,cam.position.y+k*20,a[2]+Math.cos(q)*20);ctl.target.set(b[0],b[1],b[2]);
   $('wR').value=w.s/P.n*1000;const tot=WK[w.k].n,dn=Math.round(w.s/P.n*tot);let tx=dn.toLocaleString('ko')+' / '+tot.toLocaleString('ko')+'m';if(w.k=='wall'){tx+=w.s<w.P.n*.02?' · 한 바퀴 돌면 다리 병이 낫고, 두 바퀴면 무병장수, 세 바퀴면 극락왕생이라 전합니다':' · 끌어서 사방을 둘러보십시오'}else{const m=WK[w.k].m.find(q=>q[0]>=dn);tx+=a[3]>3?' · 골목이 좁아 지붕 위에서 봅니다':m?' · 다음은 '+m[1]:''}if($('wS').textContent!=tx)$('wS').textContent=tx}
  else{ctl.update();const g=H(cam.position.x,cam.position.z)+2.5;if(cam.position.y<g)cam.position.y=g;const t=ctl.target;t.x=Math.max(X0+100,Math.min(X0+(NX-6)*S,t.x));t.z=Math.max(Z0+100,Math.min(Z0+(NZ-6)*S,t.z));
